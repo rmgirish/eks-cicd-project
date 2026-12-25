@@ -426,7 +426,7 @@ Checked on the developer machine (Windows, Node 24.16.0, Docker 29.8.2, Terrafor
 | `docker build` | Passed (Node 26.15.1 build -> nginx unprivileged runtime) |
 | Container runtime check | `/health` returns `200 ok`; unknown path returns `index.html` (SPA); process runs as uid 101 (`nginx`) |
 | `terraform fmt -check` + `terraform validate` (both stacks) | Passed |
-| Trivy scan of the built image (local, Trivy 0.77.0) | See the note below |
+| Trivy scan of the built image (local, Trivy 0.77.0) | Passed: 0 HIGH/CRITICAL fixable findings on `nginx/nginx-unprivileged:1.30.9` (Debian 13.8) |
 
 Not verified locally (needs a live AWS account and running servers):
 - `terraform plan`/`apply` against your AWS account and real costs
@@ -435,12 +435,12 @@ Not verified locally (needs a live AWS account and running servers):
 - EKS access entry, real deployment, rollout, health check, and rollback on the cluster
 - GitHub webhook tunnel
 
-**Trivy note:** the Alpine-based nginx image failed the local Trivy scan because of HIGH busybox CVEs that already have fixes. The Dockerfile therefore uses the Debian-based `nginx/nginx-unprivileged:1.30.9` tag. Check the local result in Section 13.1 below.
-
 ### 13.1 Trivy scan result
 
 Trivy 0.77.0 was run locally with the same flags as the pipeline (`--severity HIGH,CRITICAL --ignore-unfixed --exit-code 1`):
 
-- `nginx/nginx-unprivileged:1.30.6-alpine` -> **FAILED**: 9 HIGH (fixable) busybox CVEs. The pipeline would have stopped here, so the Dockerfile was changed to a newer base image.
+- `nginx/nginx-unprivileged:1.30.6-alpine` -> **FAILED**: 9 HIGH (fixable) busybox CVEs. The pipeline would have stopped here.
 - `nginx/nginx-unprivileged:1.30.9-alpine` -> still **FAILED** on fixable busybox HIGH CVEs.
-- `nginx/nginx-unprivileged:1.30.9` (Debian) -> the local scan did **not finish** because the Trivy Java DB download stalled on this network. This image is what the Dockerfile uses now. Run the pipeline once to confirm; if Trivy reports a new fixable HIGH/CRITICAL CVE, bump the `nginx/nginx-unprivileged` patch tag in `Dockerfile` and run again.
+- `nginx/nginx-unprivileged:1.30.9` (Debian 13.8) -> **PASSED**: `0` HIGH/CRITICAL fixable vulnerabilities, exit code 0. This is the base image in the `Dockerfile`.
+
+If a future scan reports a new fixable HIGH/CRITICAL CVE, bump the `nginx/nginx-unprivileged` patch tag in `Dockerfile` and run the pipeline again.
