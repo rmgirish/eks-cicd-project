@@ -1,0 +1,67 @@
+# Deployment: runs 2 copies of the React app container.
+# __IMAGE__ is replaced by the Jenkinsfile with <dockerhub-user>/react-eks-app:<build>-<sha>.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: react-app
+  namespace: react-app
+  labels:
+    app: react-app
+spec:
+  replicas: 2
+  # Keep old versions so "kubectl rollout undo" can roll back.
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: react-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # keep both old pods up until new ones are ready
+      maxSurge: 1         # add one extra pod during the update
+  template:
+    metadata:
+      labels:
+        app: react-app
+    spec:
+      containers:
+        - name: react-app
+          image: __IMAGE__
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          # Readiness: do not send traffic until /health answers.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Liveness: restart the container if /health stops answering.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Requests guarantee space on the node; limits stop one pod from using all resources.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault

@@ -1,0 +1,23 @@
+# Node
+app/node_modules/
+app/dist/
+app/coverage/
+
+# Terraform (state files can contain secrets; lock files are committed)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+
+# Local tools downloaded only for checks
+.tools/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.local

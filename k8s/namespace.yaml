@@ -1,0 +1,7 @@
+# A separate namespace keeps the demo app away from system pods.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: react-app
+  labels:
+    app: react-app

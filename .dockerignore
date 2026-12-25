@@ -1,0 +1,22 @@
+# Keep the Docker build context small. Secrets are never copied into the image.
+.git
+.gitignore
+.idea
+.vscode
+.tools
+
+# Node output is rebuilt inside the image
+**/node_modules
+app/node_modules
+app/dist
+app/coverage
+
+# Not needed to build the image
+terraform
+k8s
+Jenkinsfile
+sonar-project.properties
+README.md
+*.md
+.dockerignore
+Dockerfile

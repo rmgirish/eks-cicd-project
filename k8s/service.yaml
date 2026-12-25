@@ -1,0 +1,19 @@
+# LoadBalancer Service: gives the pods a public AWS Classic Load Balancer.
+# It forwards port 80 to port 8080 (http) on the pods.
+# IMPORTANT: delete this Service before "terraform destroy" so the LoadBalancer is removed first.
+apiVersion: v1
+kind: Service
+metadata:
+  name: react-app
+  namespace: react-app
+  labels:
+    app: react-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: react-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
